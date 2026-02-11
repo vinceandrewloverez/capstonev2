@@ -19,6 +19,19 @@ use App\Http\Controllers\Registrar\{
     DashboardController as RegistrarDashboardController, EnrollmentController, StudentController, ReportController, GradesController, CurriculumController, SchedulingController, AttendanceController, DocumentController as RegistrarDocumentController, TuitionController as RegistrarTuitionController
 };
 
+use App\Http\Controllers\TuitionController; // Ensure this is imported
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    // Other resource routes...
+    Route::resource('tuitions', AdminTuitionController::class);
+
+    // Add these specific routes
+    Route::patch('/tuitions/{tuition}/approve', [AdminTuitionController::class, 'approve'])
+        ->name('tuitions.approve');
+    Route::patch('/tuitions/{tuition}/reject', [AdminTuitionController::class, 'reject'])
+        ->name('tuitions.reject');
+});
+
 /*
 |--------------------------------------------------------------------------
 | Public Routes

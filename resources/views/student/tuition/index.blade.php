@@ -41,29 +41,62 @@
             </div>
         @endif
 
+        @php
+            $totalFees = 15738;
+            $remainingBalance = $totalFees - $totalPaid;
+            $isPaidInFull = $remainingBalance <= 0;
+        @endphp
+
         {{-- Stats Cards --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="text-gray-500 font-medium">Total Approved Payments</h3>
-                        <p class="text-3xl font-bold text-gray-800 mt-1">₱{{ number_format($totalPaid, 2) }}</p>
+                        <h3 class="text-gray-500 font-medium text-sm">Total Approved</h3>
+                        <p class="text-2xl font-bold text-gray-800 mt-1">₱{{ number_format($totalPaid, 2) }}</p>
                     </div>
-                    <div class="bg-green-100 p-3 rounded-full text-green-700">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="bg-green-100 p-2 rounded-full text-green-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
                 </div>
             </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border {{ $isPaidInFull ? 'border-green-200 bg-green-50/30' : 'border-red-100' }} relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-gray-500 font-medium text-sm">Remaining Balance</h3>
+                        <p class="text-2xl font-extrabold {{ $isPaidInFull ? 'text-green-600' : 'text-red-600' }} mt-1">
+                            @if($isPaidInFull)
+                                Fully Paid
+                            @else
+                                ₱{{ number_format($remainingBalance, 2) }}
+                            @endif
+                        </p>
+                    </div>
+                    <div class="{{ $isPaidInFull ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }} p-2 rounded-full">
+                        @if($isPaidInFull)
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        @else
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="text-gray-500 font-medium">Pending Verifications</h3>
-                        <p class="text-3xl font-bold text-gray-800 mt-1">{{ $pendingCount }}</p>
+                        <h3 class="text-gray-500 font-medium text-sm">Pending Verifications</h3>
+                        <p class="text-2xl font-bold text-gray-800 mt-1">{{ $pendingCount }}</p>
                     </div>
-                    <div class="bg-yellow-100 p-3 rounded-full text-yellow-700">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="bg-yellow-100 p-2 rounded-full text-yellow-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
@@ -71,9 +104,62 @@
             </div>
         </div>
 
+        {{-- Tuition Breakdown Section --}}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+            <div class="lg:col-span-1 bg-green-700 text-white p-8 rounded-2xl shadow-lg flex flex-col justify-between">
+                <div>
+                    <h3 class="text-green-100 font-medium uppercase tracking-wider text-xs">Annual School Fees</h3>
+                    <p class="text-4xl font-bold mt-2">₱15,738.00</p>
+                </div>
+                
+                <div class="space-y-3 mt-8">
+                    <div class="flex justify-between text-sm border-b border-green-600/50 pb-2">
+                        <span class="text-green-200">Tuition Fee:</span>
+                        <span class="text-gray-100 font-medium">₱7,188.00</span>
+                    </div>
+                    <div class="flex justify-between text-sm border-b border-green-600/50 pb-2">
+                        <span class="text-green-200">Miscellaneous Fee:</span>
+                        <span class="text-gray-100 font-medium">₱8,550.00</span>
+                    </div>
+                    <div class="flex justify-between text-sm pt-2 italic text-green-300">
+                        <span>Paid to Date:</span>
+                        <span>₱{{ number_format($totalPaid, 2) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                    <h2 class="font-bold text-gray-800 tracking-tight">Breakdown of Miscellaneous Fees</h2>
+                    <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-green-100 text-green-700 uppercase">Itemized</span>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2">
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm border-b border-gray-50 py-1"><span class="text-gray-500">Registration Fee</span><span class="font-medium text-gray-800">₱2,000</span></div>
+                            <div class="flex justify-between text-sm border-b border-gray-50 py-1"><span class="text-gray-500">Medical and Dental</span><span class="font-medium text-gray-800">₱600</span></div>
+                            <div class="flex justify-between text-sm border-b border-gray-50 py-1"><span class="text-gray-500">ID Fee</span><span class="font-medium text-gray-800">₱250</span></div>
+                            <div class="flex justify-between text-sm border-b border-gray-50 py-1"><span class="text-gray-500">AV / Computer Fee</span><span class="font-medium text-gray-800">₱2,000</span></div>
+                            <div class="flex justify-between text-sm border-b border-gray-50 py-1"><span class="text-gray-500">Athletes / Energy Fee</span><span class="font-medium text-gray-800">₱1,200</span></div>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm border-b border-gray-50 py-1"><span class="text-gray-500">HGP Modules</span><span class="font-medium text-gray-800">₱400</span></div>
+                            <div class="flex justify-between text-sm border-b border-gray-50 py-1"><span class="text-gray-500">Learning / Testing Mats</span><span class="font-medium text-gray-800">₱1,000</span></div>
+                            <div class="flex justify-between text-sm border-b border-gray-50 py-1"><span class="text-gray-500">Insurance / Handbook</span><span class="font-medium text-gray-800">₱350</span></div>
+                            <div class="flex justify-between text-sm border-b border-gray-50 py-1"><span class="text-gray-500">Org & Membership Fees</span><span class="font-medium text-gray-800">₱450</span></div>
+                            <div class="flex justify-between text-sm pt-2 mt-1">
+                                <span class="font-bold text-gray-800">Sub-Total Misc</span>
+                                <span class="font-bold text-green-700">₱8,550.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         {{-- Payment History Table --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="p-6 border-b border-gray-100">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
                 <h2 class="text-xl font-bold text-gray-800">Payment History</h2>
             </div>
             <table class="min-w-full divide-y divide-gray-200">
@@ -112,11 +198,7 @@
                         </td>
                     </tr>
                     @empty
-                    <tr>
-                        <td colspan="6" class="px-6 py-12 text-center text-gray-400">
-                            No payment records found. Submit your first payment proof using the button above.
-                        </td>
-                    </tr>
+                    <tr><td colspan="6" class="px-6 py-12 text-center text-gray-400">No payment records found.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -129,10 +211,8 @@
         <div id="submitModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
             <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 transform transition-all scale-95 opacity-0 duration-200">
                 <h2 class="text-2xl font-bold text-gray-800 mb-6">Submit Payment Proof</h2>
-                
                 <form action="{{ route('student.tuition.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                     @csrf
-                    
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-1">Payment Method</label>
                         <select name="payment_method" id="payment_method" class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 outline-none" required>
@@ -141,7 +221,6 @@
                             <option value="cash">Cash Payment</option>
                         </select>
                     </div>
-
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-1">Amount Paid</label>
                         <div class="relative">
@@ -149,24 +228,17 @@
                             <input type="number" name="amount" step="0.01" class="w-full border rounded-lg pl-8 pr-4 py-2 focus:ring-2 focus:ring-green-500 outline-none" placeholder="0.00" required>
                         </div>
                     </div>
-
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-1">Reference Number</label>
                         <input type="text" name="reference_number" class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 outline-none" placeholder="e.g. GCash Ref No.">
                     </div>
-
                     <div id="proof-container">
-                        <label class="block text-sm font-bold text-gray-700 mb-1">Upload Receipt (Image/PDF)</label>
-                        <input type="file" name="payment_proof" id="payment_proof" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100">
-                        <div id="preview-box" class="mt-2 hidden border rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center p-2">
-                            <img id="image-preview" src="#" alt="Preview" class="max-h-40 object-contain hidden">
-                            <span id="pdf-preview" class="text-xs text-gray-500 hidden font-medium">PDF Selected</span>
-                        </div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Upload Receipt</label>
+                        <input type="file" name="payment_proof" id="payment_proof" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700">
                     </div>
-
                     <div class="flex gap-3 mt-8">
-                        <button type="button" id="closeModal" class="flex-1 px-4 py-2 border rounded-lg text-gray-600 hover:bg-gray-50 font-medium transition">Cancel</button>
-                        <button type="submit" class="flex-1 px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 font-bold shadow-md transition">Submit Payment</button>
+                        <button type="button" id="closeModal" class="flex-1 px-4 py-2 border rounded-lg text-gray-600 hover:bg-gray-50">Cancel</button>
+                        <button type="submit" class="flex-1 px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 font-bold shadow-md">Submit Payment</button>
                     </div>
                 </form>
             </div>
@@ -179,59 +251,23 @@
         const modalContent = modal.querySelector('div');
         const openBtn = document.getElementById('openSubmitModal');
         const closeBtn = document.getElementById('closeModal');
-        const methodSelect = document.getElementById('payment_method');
-        const proofInput = document.getElementById('payment_proof');
-        const proofContainer = document.getElementById('proof-container');
 
-        // Toggle Modal
         function showModal() {
             modal.classList.remove('hidden');
-            setTimeout(() => {
-                modalContent.classList.remove('scale-95', 'opacity-0');
-            }, 50);
+            setTimeout(() => modalContent.classList.remove('scale-95', 'opacity-0'), 50);
         }
 
         function hideModal() {
             modalContent.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 200);
+            setTimeout(() => modal.classList.add('hidden'), 200);
         }
 
         openBtn.addEventListener('click', showModal);
         closeBtn.addEventListener('click', hideModal);
 
-        // Hide proof input if 'Cash' is selected
-        methodSelect.addEventListener('change', () => {
-            if (methodSelect.value === 'cash') {
-                proofContainer.style.display = 'none';
-                proofInput.required = false;
-            } else {
-                proofContainer.style.display = 'block';
-                proofInput.required = true;
-            }
+        document.getElementById('payment_method').addEventListener('change', function() {
+            document.getElementById('proof-container').style.display = this.value === 'cash' ? 'none' : 'block';
         });
-
-        // Image Preview Logic
-        proofInput.onchange = evt => {
-            const [file] = proofInput.files;
-            const previewBox = document.getElementById('preview-box');
-            const imgPreview = document.getElementById('image-preview');
-            const pdfPreview = document.getElementById('pdf-preview');
-
-            if (file) {
-                previewBox.classList.remove('hidden');
-                if (file.type.startsWith('image/')) {
-                    imgPreview.src = URL.createObjectURL(file);
-                    imgPreview.classList.remove('hidden');
-                    pdfPreview.classList.add('hidden');
-                } else {
-                    imgPreview.classList.add('hidden');
-                    pdfPreview.classList.remove('hidden');
-                    pdfPreview.innerText = "Selected: " + file.name;
-                }
-            }
-        }
     </script>
 </body>
 </html>
