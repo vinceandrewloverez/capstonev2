@@ -10,12 +10,12 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::table('tuitions', function (Blueprint $table) {
-            $table->string('student_name')->after('student_id');
-        });
-        
-    }
+{
+    Schema::table('tuitions', function (Blueprint $table) {
+        // Remove ->after('student_id') because that column doesn't exist
+        $table->string('student_name')->nullable(); 
+    });
+}
 
     /**
      * Reverse the migrations.

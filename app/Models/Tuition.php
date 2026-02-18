@@ -20,6 +20,8 @@ class Tuition extends Model
         'status',
         'reference_number',
         'payment_method',
+        'payment_type',
+        'balance',
         'payment_proof',
         'approval_status',
     ];

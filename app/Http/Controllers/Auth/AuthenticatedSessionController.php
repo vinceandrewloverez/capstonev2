@@ -36,6 +36,7 @@ class AuthenticatedSessionController extends Controller
             'student'      => redirect()->route('student.index'),
             'teacher'      => redirect()->route('teacher.index'),
             'school-admin' => redirect()->route('school-admin.index'),
+            'cashier'      => redirect()->route(route: 'cashier.index'),
             default        => redirect()->route('welcome'),
         };
     }

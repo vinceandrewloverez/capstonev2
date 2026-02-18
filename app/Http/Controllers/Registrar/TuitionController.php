@@ -12,23 +12,31 @@ class TuitionController extends Controller
 {
     public function index()
     {
-        $tuitions = Tuition::orderBy('id', 'asc')->paginate(10);
-
+        // Main tuition table (paginated)
+        $tuitions = Tuition::orderBy('id', 'asc')->paginate(20);
+    
+        // Stats
         $totalPending      = Tuition::where('status', 'pending')->count();
         $paymentsPartial   = Tuition::where('payment_type', 'partial')->count();
         $paymentsCompleted = Tuition::where('payment_type', 'paid')->count();
         $totalStudents     = Tuition::distinct('studentNumber')->count();
-
-        // Updated view path to registrar
+    
+        // Fully paid and students with balance
+        $fullyPaid   = Tuition::where('payment_type', 'paid')->get();
+        $withBalance = Tuition::where('payment_type', 'partial')->get();
+    
+        // Return view with all variables
         return view('registrar.tuitions.index', compact(
             'tuitions',
             'totalPending',
             'paymentsPartial',
             'paymentsCompleted',
-            'totalStudents'
+            'totalStudents',
+            'fullyPaid',
+            'withBalance'
         ));
     }
-
+    
     public function store(Request $request)
     {
         $request->validate([

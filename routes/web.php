@@ -16,10 +16,20 @@ use App\Http\Controllers\Student\{
     StudentDashboardController, AdmissionController, ScheduleController, DocumentController, TuitionController as StudentTuitionController
 };
 use App\Http\Controllers\Registrar\{
-    DashboardController as RegistrarDashboardController, EnrollmentController, StudentController, ReportController, GradesController, CurriculumController, SchedulingController, AttendanceController, DocumentController as RegistrarDocumentController, TuitionController as RegistrarTuitionController
+    DashboardController as RegistrarDashboardController, EnrollmentController, StudentController, ReportController, GradesController, CurriculumController, SchedulingController, AttendanceController, DocumentController as RegistrarDocumentController, TuitionController as RegistrarTuitionController, StudentBalanceController
 };
 
 use App\Http\Controllers\TuitionController; // Ensure this is imported
+
+// Cashier Controllers (Renamed from Registrar)
+use App\Http\Controllers\Cashier\{
+    DashboardController as CashierDashboardController,
+    StudentController as CashierStudentController,
+    ReportController as CashierReportController,
+    DocumentController as CashierDocumentController,
+    TuitionController as CashierTuitionController
+};
+
 
 Route::prefix('admin')->name('admin.')->group(function () {
     // Other resource routes...
@@ -64,7 +74,7 @@ Route::post('/logout', function () {
 */
 Route::middleware(['auth', 'verified', 'role:student'])->prefix('student')->name('student.')->group(function () {
     //Dashboard
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('student.dasboard');
+    Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('student.dasboard');
     // Admissions
     Route::get('admissions', [AdmissionController::class, 'index'])->name('admissions.index');
     Route::get('admissions/create', [AdmissionController::class, 'create'])->name('admissions.create');
@@ -121,6 +131,16 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::get('/admin/schedule/{schedule}/edit', [AdminScheduleController::class, 'edit'])->name('admin.schedule.edit');
     Route::put('/admin/schedule/{schedule}', [AdminScheduleController::class, 'update'])->name('admin.schedule.update');
     Route::delete('/admin/schedule/{schedule}', [ScheduleController::class, 'destroy'])->name('admin.schedule.destroy');
+// Add this to your web.php
+Route::post('/admin/tuitions/', [App\Http\Controllers\Admin\TuitionController::class, 'updateFees'])
+    ->name('admin.tuitions.update');
+
+    Route::get('admin/tuitions/{fee}/edit', [TuitionController::class, 'edit'])->name('admin.tuitions.edit');
+
+    // Add this route
+Route::post('/admin/tuitions/fees/store', [App\Http\Controllers\Admin\TuitionController::class, 'storeFee'])->name('admin.tuitions.storeFee');
+
+Route::post('tuitions/fees/store', [AdminTuitionController::class, 'storeFee'])->name('tuitions.storeFee');
 });
 
 /*
@@ -146,6 +166,45 @@ Route::middleware(['auth', 'verified'])->prefix('registrar')->name('registrar.')
         Route::get('/enrollment-summary', [RegistrarReportController::class, 'enrollmentSummary'])->name('enrollment-summary');
         Route::get('/payment-reports', [RegistrarReportController::class, 'paymentReports'])->name('payment-reports');
     });
+    Route::resource('balance', StudentBalanceController::class);
+    
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| Cashier Routes (Renamed from Registrar)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'verified', 'role:cashier'])
+    ->prefix('cashier')
+    ->name('cashier.')
+    ->group(function () {
+
+        Route::get('/', [CashierDashboardController::class, 'index'])->name('index');
+
+        Route::resource('students', CashierStudentController::class)->only(['index', 'show']);
+
+        Route::get('enrollment', [EnrollmentController::class, 'index'])->name('enrollment');
+
+        Route::get('documents', [CashierDocumentController::class, 'index'])->name('documents');
+
+        Route::resource('tuitions', CashierTuitionController::class);
+
+        Route::patch('tuitions/{tuition}/approve', [CashierTuitionController::class, 'approve'])
+            ->name('tuitions.approve');
+
+        Route::patch('tuitions/{tuition}/reject', [CashierTuitionController::class, 'reject'])
+            ->name('tuitions.reject');
+
+        Route::prefix('reports')->name('reports.')->group(function () {
+            Route::get('enrollment-summary', [CashierReportController::class, 'enrollmentSummary'])
+                ->name('enrollment-summary');
+
+            Route::get('payment-reports', [CashierReportController::class, 'paymentReports'])
+                ->name('payment-reports');
+        });
 });
 
 /*

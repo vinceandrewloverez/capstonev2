@@ -121,3 +121,49 @@
         </form>
     </div>
 </div>
+
+<script>
+  // Get modal and buttons
+  const editModal = document.getElementById('editModal');
+  const closeEditBtn = document.getElementById('closeEditModal');
+  const cancelEditBtn = document.getElementById('cancelEditModal');
+
+  // Function to close modal
+  const closeEditModal = () => {
+    // add transition effect
+    const modalContent = editModal.querySelector('div');
+    modalContent.classList.add('scale-95', 'opacity-0');
+    setTimeout(() => {
+      editModal.classList.add('hidden');
+    }, 200); // match transition duration
+  };
+
+  // Attach events
+  closeEditBtn.addEventListener('click', closeEditModal);
+  cancelEditBtn.addEventListener('click', closeEditModal);
+
+  // Optional: close modal when clicking outside modal content
+  editModal.addEventListener('click', (e) => {
+    if (e.target === editModal) closeEditModal();
+  });
+
+  // Example: open modal function (attach to edit buttons)
+  document.querySelectorAll('.editBtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const form = document.getElementById('editForm');
+      form.action = `/registrar/tuitions/${btn.dataset.id}`;
+      document.getElementById('edit_studentNumber').value = btn.dataset.studentNumber;
+      document.getElementById('edit_name').value = btn.dataset.name;
+      document.getElementById('edit_amount').value = btn.dataset.amount;
+      document.getElementById('edit_payment_method').value = btn.dataset.payment_method;
+      document.getElementById('edit_status').value = btn.dataset.status;
+      document.getElementById('edit_payment_type').value = btn.dataset.payment_type;
+      document.getElementById('edit_reference_number').value = btn.dataset.reference_number || '';
+      
+      // show modal
+      editModal.classList.remove('hidden');
+      const modalContent = editModal.querySelector('div');
+      setTimeout(() => modalContent.classList.remove('scale-95', 'opacity-0'), 10);
+    });
+  });
+</script>
